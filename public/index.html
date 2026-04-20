@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#020617">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Arrecife Scanner">
+    <title>Arrecife · Scanner AR</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/scanner.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+</head>
+<body>
+
+<main class="shell">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M2 12c2-3 5-5 10-5s8 2 10 5c-2 3-5 5-10 5S4 15 2 12zm14-1a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>
+            </div>
+            <div class="brand-text">
+                <div class="brand-title">Arrecife Scanner</div>
+                <div class="brand-subtitle">Realidad Aumentada · v1</div>
+            </div>
+        </div>
+
+        <div class="topbar-actions">
+            <a href="/reef" class="btn btn-ghost" target="_blank" rel="noopener">
+                <span class="btn-icon">🪸</span>
+                <span class="btn-text-long">Abrir Arrecife</span>
+            </a>
+            <a href="/qr" class="btn btn-ghost" target="_blank" rel="noopener">
+                <span class="btn-icon">⌬</span>
+                <span class="btn-text-long">Códigos QR</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- VIEWFINDER -->
+    <section class="viewfinder" id="viewfinder" data-state="idle">
+        <video id="video" autoplay playsinline muted></video>
+
+        <!-- canvas ocultos -->
+        <canvas id="sampleCanvas" hidden></canvas>
+        <canvas id="captureCanvas" hidden></canvas>
+
+        <!-- Mask overlay SVG, poblado dinámicamente -->
+        <div class="mask-stage" aria-hidden="true">
+            <svg id="maskSvg" viewBox="0 0 278.61 223.01"></svg>
+        </div>
+
+        <!-- iOS-style brackets -->
+        <div class="bracket-frame" aria-hidden="true">
+            <span class="bracket tl"></span>
+            <span class="bracket tr"></span>
+            <span class="bracket bl"></span>
+            <span class="bracket br"></span>
+        </div>
+
+        <!-- Scan line -->
+        <div class="scanline" aria-hidden="true"></div>
+
+        <!-- Status chip -->
+        <div class="status-chip" id="statusChip">
+            <span class="dot"></span>
+            <span id="statusText">Inicializando cámara…</span>
+        </div>
+
+        <!-- QR chip -->
+        <div class="qr-chip" id="qrChip">
+            <span class="qr-label">QR</span>
+            <span id="qrStatus" class="qr-species">buscando…</span>
+        </div>
+
+        <!-- Stability ring -->
+        <div class="ring-wrap" aria-hidden="true">
+            <svg class="stability-ring" id="stabilityRing" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="44" />
+                <circle class="ring-fg" id="ringFg" cx="50" cy="50" r="44" />
+            </svg>
+            <div class="ring-label" id="ringLabel">0%</div>
+        </div>
+
+        <!-- Flash overlay -->
+        <div class="flash-overlay" id="flashOverlay"></div>
+
+        <!-- Camera error -->
+        <div class="camera-error" id="cameraError">
+            <div class="ce-box">
+                <h3>🎥 Cámara no disponible</h3>
+                <p id="cameraErrorMsg">Activa permisos de cámara para escanear. Recuerda que iOS requiere HTTPS.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- INFO STRIP -->
+    <section class="info-strip">
+        <div class="info-card">
+            <div class="label">Especie activa</div>
+            <div class="value">
+                <span id="speciesEmoji">🐟</span>
+                <span class="pill" id="speciesName">Pez</span>
+            </div>
+            <div class="hint" id="speciesHint">Escanea un QR para cambiar</div>
+        </div>
+
+        <div class="info-card">
+            <div class="label">Calidad de encuadre</div>
+            <div class="value">
+                <span id="qualityPct">0</span>
+                <span style="font-size: 0.9rem; color: var(--ink-dim);">%</span>
+            </div>
+            <div class="hint" id="qualityHint">Coloca tu dibujo dentro del contorno</div>
+        </div>
+
+        <div class="info-card">
+            <div class="label">Arrecife</div>
+            <div class="value">
+                <span id="creatureCount">0</span>
+                <span class="pill" id="reefStatus">offline</span>
+            </div>
+            <div class="hint">criaturas enviadas</div>
+        </div>
+
+        <div class="info-card">
+            <div class="label">Modo captura</div>
+            <div class="value">
+                <span id="modeLabel" style="font-size: 1rem;">Automático</span>
+            </div>
+            <div class="hint">Se dispara cuando el encuadre es estable</div>
+        </div>
+    </section>
+
+    <!-- CONTROLS -->
+    <section class="controls" aria-label="Controles">
+        <button class="btn btn-primary" id="btnCapture" title="Capturar ahora">
+            <span class="btn-icon">📸</span>
+            <span>Capturar</span>
+        </button>
+        <button class="btn" id="btnToggleMode" title="Alternar automático/manual">
+            <span class="btn-icon">🎯</span>
+            <span class="btn-text-long">Auto / Manual</span>
+        </button>
+        <button class="btn" id="btnSwitchCam" title="Alternar cámara frontal/trasera">
+            <span class="btn-icon">🔄</span>
+            <span class="btn-text-long">Cámara</span>
+        </button>
+        <button class="btn" id="btnSpecies" title="Cambiar especie manualmente">
+            <span class="btn-icon">🐢</span>
+            <span class="btn-text-long">Especie</span>
+        </button>
+        <button class="btn btn-coral" id="btnClear" title="Limpiar arrecife">
+            <span class="btn-icon">🧹</span>
+            <span class="btn-text-long">Limpiar arrecife</span>
+        </button>
+    </section>
+
+    <!-- DRAWER -->
+    <section class="drawer">
+        <div class="drawer-head">
+            <h3>Últimas capturas</h3>
+            <span class="count" id="galleryCount">0</span>
+        </div>
+        <div class="gallery-strip" id="galleryStrip">
+            <div class="gallery-empty">Aún no has capturado nada — muestra tu dibujo dentro del contorno luminoso.</div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Toasts -->
+<aside class="toasts" id="toasts" aria-live="polite"></aside>
+
+<script src="/js/species.js"></script>
+<script src="/js/detector.js"></script>
+<script src="/js/scanner.js"></script>
+
+</body>
+</html>

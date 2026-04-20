@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#020617">
+    <title>QR · Arrecife Scanner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/tokens.css">
+
+    <style>
+        body {
+            background:
+                radial-gradient(1200px 700px at 85% -10%, rgba(34, 229, 213, 0.15), transparent 60%),
+                radial-gradient(900px 600px at -10% 110%, rgba(21, 87, 160, 0.35), transparent 65%),
+                linear-gradient(180deg, var(--abyss-950) 0%, var(--abyss-900) 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: clamp(16px, 3vw, 32px);
+        }
+
+        .shell {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            gap: 24px;
+        }
+
+        header {
+            text-align: center;
+            padding: 24px 0;
+        }
+
+        header h1 {
+            font-size: clamp(1.4rem, 3vw, 2rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--tide-300) 50%, var(--lumen-300) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        header p { color: var(--ink-muted); font-size: 0.92rem; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            padding: 24px;
+            background: linear-gradient(180deg, rgba(11, 21, 41, 0.55), rgba(6, 13, 31, 0.75));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--r-xl);
+            backdrop-filter: blur(18px);
+            text-align: center;
+            transition: all 0.3s var(--ease);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--glass-border-strong);
+            box-shadow: var(--shadow-lift);
+        }
+
+        .card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .qr-box {
+            background: white;
+            padding: 14px;
+            border-radius: var(--r-md);
+            display: inline-block;
+            box-shadow: 0 18px 36px rgba(2, 6, 23, 0.45);
+        }
+
+        .qr-box canvas, .qr-box img { display: block; width: 220px; height: 220px; }
+
+        .card .payload {
+            margin-top: 12px;
+            font-family: var(--font-mono), 'Courier New', monospace;
+            font-size: 0.78rem;
+            color: var(--lumen-300);
+            letter-spacing: 0.02em;
+        }
+
+        .card .hint { color: var(--ink-muted); font-size: 0.8rem; margin-top: 6px; }
+
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--r-md);
+            color: var(--ink);
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: all 0.25s var(--ease);
+            backdrop-filter: blur(12px);
+        }
+
+        .back:hover {
+            transform: translateY(-2px);
+            border-color: var(--glass-border-strong);
+            background: var(--glass-strong);
+        }
+
+        .actions { text-align: center; padding-top: 12px; }
+
+        .tip {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 16px 20px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--r-md);
+            color: var(--ink-soft);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            backdrop-filter: blur(14px);
+        }
+    </style>
+</head>
+<body>
+
+<main class="shell">
+    <header>
+        <h1>Códigos QR de Especies</h1>
+        <p>Apunta la cámara del scanner a un QR para cambiar la máscara al vuelo.</p>
+    </header>
+
+    <section class="grid" id="grid"></section>
+
+    <section class="tip">
+        <strong>Cómo usar:</strong> imprime o muestra en pantalla uno de estos códigos.
+        Cuando el scanner los detecte cambiará automáticamente al modelo correspondiente
+        (pez o tortuga). Los tokens que el scanner busca son <code>pez</code> / <code>fish</code> y
+        <code>tortuga</code> / <code>turtle</code>.
+    </section>
+
+    <div class="actions">
+        <a class="back" href="/">← Volver al Scanner</a>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="/js/species.js"></script>
+<script>
+(function () {
+    const grid = document.getElementById('grid');
+
+    for (const id of Object.keys(window.SPECIES)) {
+        const sp = window.SPECIES[id];
+        const card = document.createElement('div');
+        card.className = 'card';
+        const payload = `MASK:${sp.id.toUpperCase()}`;
+        card.innerHTML = `
+            <h2>${sp.emoji} ${sp.name}</h2>
+            <div class="qr-box"><canvas id="qr_${id}"></canvas></div>
+            <div class="payload">${payload}</div>
+            <div class="hint">Muestra esto al scanner</div>
+        `;
+        grid.appendChild(card);
+
+        const cvs = card.querySelector('canvas');
+        QRCode.toCanvas(cvs, payload, {
+            width: 440,
+            margin: 1,
+            color: { dark: '#020617', light: '#ffffff' },
+            errorCorrectionLevel: 'H'
+        }, (err) => { if (err) console.error(err); });
+    }
+})();
+</script>
+
+</body>
+</html>

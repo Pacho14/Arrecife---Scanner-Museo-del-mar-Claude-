@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#02060f">
+    <title>Arrecife · Museo del Mar</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/reef.css">
+</head>
+<body>
+
+<!-- Escena de fondo -->
+<div class="caustics" aria-hidden="true"></div>
+
+<div class="light-shafts" aria-hidden="true">
+    <div class="shaft shaft-1" style="--r:-6deg"></div>
+    <div class="shaft shaft-2" style="--r:3deg"></div>
+    <div class="shaft shaft-3" style="--r:-2deg"></div>
+    <div class="shaft shaft-4" style="--r:5deg"></div>
+</div>
+
+<div class="plankton" aria-hidden="true"></div>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+
+<!-- Coral silhouettes -->
+<div class="reef-floor" aria-hidden="true">
+    <svg viewBox="0 0 1400 500" preserveAspectRatio="xMidYMax slice">
+        <defs>
+            <linearGradient id="coralGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#07152b" />
+                <stop offset="100%" stop-color="#01040c" />
+            </linearGradient>
+        </defs>
+        <!-- base terreno -->
+        <path d="M0 420 C 120 380, 200 420, 320 400 C 460 378, 560 430, 700 410 C 820 392, 960 440, 1080 418 C 1200 398, 1320 432, 1400 416 L 1400 500 L 0 500 Z" fill="url(#coralGrad)" />
+        <!-- coral chunks -->
+        <g fill="url(#coralGrad)" opacity="0.95">
+            <path d="M80 420 C 70 380, 100 360, 110 380 C 120 350, 140 370, 135 400 C 150 385, 155 405, 150 420 Z" />
+            <path d="M220 410 C 210 370, 240 350, 248 375 C 260 345, 285 370, 278 400 C 295 390, 300 415, 290 420 Z" />
+            <path d="M430 418 C 410 355, 450 320, 460 365 C 480 320, 510 360, 495 410 C 515 395, 525 420, 510 420 Z" />
+            <path d="M640 415 C 630 380, 660 350, 670 385 C 690 360, 710 395, 700 420 Z" />
+            <path d="M860 412 C 845 365, 885 335, 895 370 C 920 330, 955 370, 940 410 C 960 395, 970 418, 955 418 Z" />
+            <path d="M1080 416 C 1060 370, 1100 335, 1115 370 C 1140 335, 1175 375, 1160 410 Z" />
+            <path d="M1260 420 C 1250 390, 1275 365, 1285 390 C 1305 370, 1325 395, 1315 420 Z" />
+        </g>
+        <!-- algae tufts -->
+        <g stroke="rgba(108, 247, 230, 0.2)" stroke-width="2" stroke-linecap="round" fill="none">
+            <path d="M160 420 Q 162 390 158 365" />
+            <path d="M170 420 Q 172 395 176 370" />
+            <path d="M360 418 Q 355 390 362 365" />
+            <path d="M560 418 Q 562 395 558 370" />
+            <path d="M780 415 Q 782 388 778 360" />
+            <path d="M1020 415 Q 1020 385 1024 358" />
+            <path d="M1210 420 Q 1212 395 1208 370" />
+        </g>
+    </svg>
+</div>
+
+<!-- Capa de criaturas -->
+<div id="creatureLayer"></div>
+
+<!-- Empty state -->
+<div class="empty-reef" id="emptyReef">
+    <div class="big">🪸</div>
+    <h2>El arrecife está vacío</h2>
+    <p>Ve al <strong>Scanner</strong>, captura tu primer dibujo y verás aparecer tu criatura nadando aquí en tiempo real.</p>
+</div>
+
+<!-- HUD -->
+<aside class="hud" id="hud">
+    <div class="hud-head">
+        <div class="hud-logo">🪸</div>
+        <div class="hud-title">Arrecife Vivo</div>
+        <button class="hud-toggle" id="hudToggle" title="Minimizar">—</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="lab">Criaturas</div>
+            <div class="val"><span id="statCount">0</span></div>
+        </div>
+        <div class="stat">
+            <div class="lab">Especies</div>
+            <div class="val" id="statSpecies">0</div>
+        </div>
+    </div>
+
+    <div class="status-line" id="statusLine">
+        <span class="dot"></span>
+        <span id="statusMsg">Conectando…</span>
+    </div>
+
+    <div class="hud-actions">
+        <a class="hud-btn primary" href="/">📸 Scanner</a>
+        <button class="hud-btn danger" id="btnClearReef">🧹 Limpiar</button>
+    </div>
+</aside>
+
+<!-- Flyin indicator -->
+<div class="flyin" id="flyin"><span>🌟</span><span>Nueva criatura</span></div>
+
+<!-- Inspector -->
+<div class="inspector" id="inspector">
+    <img id="inspectorImg" src="" alt="">
+    <div class="sp" id="inspectorSp">—</div>
+    <div class="meta" id="inspectorMeta">—</div>
+    <div class="btn-row">
+        <button class="hud-btn" id="inspectorClose">Cerrar</button>
+        <button class="hud-btn danger" id="inspectorDelete">Eliminar</button>
+    </div>
+</div>
+
+<script src="/js/reef.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,118 @@
+/* ============================================================
+   DESIGN TOKENS · ARRECIFE
+============================================================ */
+:root {
+    /* Paleta abismal */
+    --abyss-950: #020617;
+    --abyss-900: #060d1f;
+    --abyss-800: #0b1529;
+    --abyss-700: #0f2847;
+    --deep-600: #0f3a6b;
+    --deep-500: #1557a0;
+
+    /* Luminiscencia marina */
+    --tide-500: #38bdf8;
+    --tide-400: #5fd4ec;
+    --tide-300: #9af0ff;
+    --lumen-500: #14b8a6;
+    --lumen-400: #22e5d5;
+    --lumen-300: #6cf7e6;
+
+    /* Acentos vivos */
+    --coral-500: #ff5a7a;
+    --coral-400: #ff8094;
+    --sun-400: #fcd34d;
+    --rose-400: #fb7185;
+
+    /* Semánticos */
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #f87171;
+
+    /* Neutros */
+    --ink: #eaf6ff;
+    --ink-soft: rgba(234, 246, 255, 0.82);
+    --ink-muted: rgba(234, 246, 255, 0.55);
+    --ink-dim: rgba(234, 246, 255, 0.32);
+
+    /* Cristales */
+    --glass: rgba(255, 255, 255, 0.055);
+    --glass-strong: rgba(255, 255, 255, 0.1);
+    --glass-hi: rgba(255, 255, 255, 0.18);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-border-strong: rgba(255, 255, 255, 0.22);
+
+    /* Motion */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Radios */
+    --r-xs: 6px;
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --r-xl: 28px;
+    --r-2xl: 36px;
+
+    /* Sombras */
+    --shadow-soft: 0 10px 30px rgba(2, 6, 23, 0.5);
+    --shadow-lift: 0 24px 60px rgba(2, 6, 23, 0.65);
+    --shadow-glow: 0 0 0 1px rgba(90, 220, 255, 0.12), 0 20px 60px rgba(6, 60, 110, 0.45);
+
+    /* Tipo */
+    --font-sans: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont,
+                 'Segoe UI', Roboto, Oxygen, 'Helvetica Neue', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: var(--abyss-950);
+}
+
+body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    letter-spacing: 0.005em;
+}
+
+button, input, textarea { font-family: inherit; }
+
+::selection {
+    background: rgba(108, 247, 230, 0.3);
+    color: var(--ink);
+}
+
+/* Scrollbar sutil */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: rgba(108, 247, 230, 0.2);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(108, 247, 230, 0.4); background-clip: padding-box; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+}
